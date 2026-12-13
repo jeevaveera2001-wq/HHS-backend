@@ -62,11 +62,21 @@ const normalizeBoolean = (value, defaultValue = false) => {
 };
 
 const sanitizeImages = (images) => {
-  if (!Array.isArray(images)) {
+  let parsedImages = images;
+
+  if (typeof images === "string") {
+    try {
+      parsedImages = JSON.parse(images);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(parsedImages)) {
     return [];
   }
 
-  const filteredImages = images
+  const filteredImages = parsedImages
     .filter((image) => image?.url)
     .map((image) => ({
       url: String(image.url).trim(),
@@ -805,9 +815,27 @@ export const updateProperty = async (req, res) => {
       "checkOutTime",
     ];
 
+    const numericFields = new Set([
+      "pricePerNight",
+      "maxGuests",
+      "bedrooms",
+      "bathrooms",
+      "totalRooms",
+      "availableRooms",
+    ]);
+
     editableFields.forEach((field) => {
       if (req.body[field] !== undefined) {
-        property[field] = req.body[field];
+        if (field === "originalPrice") {
+          property.originalPrice =
+            req.body.originalPrice === "" || req.body.originalPrice === null
+              ? null
+              : Number(req.body.originalPrice);
+        } else if (numericFields.has(field)) {
+          property[field] = Number(req.body[field]);
+        } else {
+          property[field] = req.body[field];
+        }
       }
     });
 
@@ -823,8 +851,18 @@ export const updateProperty = async (req, res) => {
       property.rules = normalizeStringArray(req.body.rules);
     }
 
-    if (req.body.images !== undefined) {
-      property.images = sanitizeImages(req.body.images);
+    const uploadedImages = (req.files || []).map((file) => ({
+      url: file.path || file.secure_url || file.url,
+      publicId: file.filename || file.public_id || "",
+      isCover: false,
+    }));
+
+    if (req.body.images !== undefined || uploadedImages.length > 0) {
+      const keptImages =
+        req.body.images !== undefined
+          ? sanitizeImages(req.body.images)
+          : property.images || [];
+      property.images = sanitizeImages([...keptImages, ...uploadedImages]);
     }
 
     if (property.availableRooms > property.totalRooms) {

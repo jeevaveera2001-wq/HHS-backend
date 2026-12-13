@@ -140,6 +140,7 @@ router.patch(
 router.put(
   "/:id",
   protect,
+  upload.array("images", 10),
   updateProperty
 );
 
