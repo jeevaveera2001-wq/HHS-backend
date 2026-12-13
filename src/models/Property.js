@@ -267,6 +267,41 @@ const propertySchema = new mongoose.Schema(
       default: false,
     },
 
+    featuredRequest: {
+      status: {
+        type: String,
+        enum: ["none", "pending", "active", "rejected", "expired"],
+        default: "none",
+      },
+      planName: {
+        type: String,
+        trim: true,
+        default: "Monthly Featured Plan",
+      },
+      monthlyFee: {
+        type: Number,
+        default: 199,
+      },
+      requestedAt: {
+        type: Date,
+        default: null,
+      },
+      approvedAt: {
+        type: Date,
+        default: null,
+      },
+      expiresAt: {
+        type: Date,
+        default: null,
+      },
+      note: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: "",
+      },
+    },
+
     isActive: {
       type: Boolean,
       default: true,

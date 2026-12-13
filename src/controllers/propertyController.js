@@ -1503,6 +1503,26 @@ export const updateFeaturedStatus = async (req, res) => {
 
     property.isFeatured = requestedStatus;
 
+    if (requestedStatus) {
+      const now = new Date();
+      const expiresAt = new Date(now);
+      expiresAt.setDate(expiresAt.getDate() + 30);
+      property.featuredRequest = {
+        status: "active",
+        planName: "Monthly Featured Plan",
+        monthlyFee: 199,
+        requestedAt: property.featuredRequest?.requestedAt || now,
+        approvedAt: now,
+        expiresAt,
+        note: property.featuredRequest?.note || "",
+      };
+    } else {
+      property.featuredRequest = {
+        ...(property.featuredRequest?.toObject?.() || property.featuredRequest || {}),
+        status: req.body?.reject ? "rejected" : "none",
+      };
+    }
+
     await property.save();
 
     return res.status(200).json({
@@ -1518,6 +1538,91 @@ export const updateFeaturedStatus = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to update featured status.",
+      error: error.message,
+    });
+  }
+};
+
+/* =====================================================
+   Owner request monthly featured subscription (₹199/mo)
+   POST /api/properties/:id/featured-request
+   Owner
+===================================================== */
+
+export const requestFeaturedListing = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid property ID.",
+      });
+    }
+
+    const property = await Property.findById(id);
+
+    if (!property) {
+      return res.status(404).json({
+        success: false,
+        message: "Property not found.",
+      });
+    }
+
+    const isOwner = String(property.owner) === String(req.user?._id);
+    const isAdmin = ["admin", "super_admin"].includes(req.user?.role);
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: "Only the property owner can request a featured listing.",
+      });
+    }
+
+    if (property.approvalStatus !== "approved") {
+      return res.status(400).json({
+        success: false,
+        message: "Only approved properties can be requested for Featured placement.",
+      });
+    }
+
+    if (property.isFeatured) {
+      return res.status(400).json({
+        success: false,
+        message: "This property is already featured.",
+      });
+    }
+
+    if (property.featuredRequest?.status === "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "A featured listing request is already pending Super Admin approval.",
+      });
+    }
+
+    property.featuredRequest = {
+      status: "pending",
+      planName: "Monthly Featured Plan",
+      monthlyFee: 199,
+      requestedAt: new Date(),
+      approvedAt: null,
+      expiresAt: null,
+      note: String(req.body?.note || "").trim().slice(0, 500),
+    };
+
+    await property.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Featured listing request (₹199/month) sent to Super Admin for approval.",
+      property,
+    });
+  } catch (error) {
+    console.error("Request featured listing error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to submit featured listing request.",
       error: error.message,
     });
   }

@@ -12,6 +12,7 @@ import {
   getPublicProperties,
   getPublicPropertyById,
   rejectProperty,
+  requestFeaturedListing,
   togglePropertyActiveStatus,
   updateFeaturedStatus,
   updateProperty,
@@ -135,6 +136,13 @@ router.patch(
 /* =====================================================
    Owner/Admin property-management routes
 ===================================================== */
+
+// POST /api/properties/:id/featured-request
+router.post(
+  "/:id/featured-request",
+  protect,
+  requestFeaturedListing
+);
 
 // PUT /api/properties/:id
 router.put(
