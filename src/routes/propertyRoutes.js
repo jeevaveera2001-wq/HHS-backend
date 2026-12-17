@@ -84,6 +84,7 @@ router.get(
   protect,
   authorizeRoles(
     "admin",
+    "operations_manager",
     "super_admin"
   ),
   getAllPropertiesForAdmin
@@ -95,6 +96,7 @@ router.get(
   protect,
   authorizeRoles(
     "admin",
+    "operations_manager",
     "super_admin"
   ),
   getPendingProperties
@@ -106,6 +108,7 @@ router.patch(
   protect,
   authorizeRoles(
     "admin",
+    "operations_manager",
     "super_admin"
   ),
   approveProperty
@@ -117,6 +120,7 @@ router.patch(
   protect,
   authorizeRoles(
     "admin",
+    "operations_manager",
     "super_admin"
   ),
   rejectProperty
@@ -128,6 +132,7 @@ router.patch(
   protect,
   authorizeRoles(
     "admin",
+    "operations_manager",
     "super_admin"
   ),
   updateFeaturedStatus

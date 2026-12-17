@@ -95,6 +95,7 @@ router.get(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 
@@ -112,6 +113,7 @@ router.get(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 
@@ -131,6 +133,7 @@ router.patch(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 
@@ -149,6 +152,7 @@ router.patch(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 
@@ -167,6 +171,7 @@ router.patch(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 
@@ -185,6 +190,7 @@ router.patch(
 
   authorizeRoles(
     "finance_manager",
+    "operations_manager",
     "super_admin"
   ),
 

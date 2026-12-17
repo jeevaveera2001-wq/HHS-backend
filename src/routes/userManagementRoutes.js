@@ -6,6 +6,7 @@ import {
   updateUserRole,
   toggleUserVerification,
   toggleUserStatus,
+  deleteUser,
 } from "../controllers/userManagementController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -76,6 +77,17 @@ router.patch(
   ),
   requirePermission(PERMISSIONS.USERS_SUSPEND),
   toggleUserStatus
+);
+
+/* =====================================
+   Delete customer or property owner
+===================================== */
+
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("super_admin"),
+  deleteUser
 );
 
 /* =====================================

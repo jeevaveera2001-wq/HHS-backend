@@ -32,6 +32,7 @@ router.get(
   "/manage",
   protect,
   authorizeRoles(
+    "operations_manager",
     "super_admin"
   ),
   getContactEnquiries
@@ -41,6 +42,7 @@ router.get(
   "/manage/:id",
   protect,
   authorizeRoles(
+    "operations_manager",
     "super_admin"
   ),
   getContactEnquiryById
@@ -50,6 +52,7 @@ router.patch(
   "/manage/:id",
   protect,
   authorizeRoles(
+    "operations_manager",
     "super_admin"
   ),
   updateContactEnquiry

@@ -1047,9 +1047,12 @@ export const deleteReview = async (
         req.user
       )?.toString();
 
+    const isSuperAdmin =
+      req.user?.role === "super_admin";
+
     if (
       !isCustomer &&
-      !isReviewStaff(req.user)
+      !isSuperAdmin
     ) {
       return res.status(403).json({
         success: false,

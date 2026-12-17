@@ -1,9 +1,11 @@
 export const PERMISSIONS = {
   USERS_VIEW: "users.view",
   USERS_SUSPEND: "users.suspend",
+  USERS_DELETE: "users.delete",
 
   OWNERS_VIEW: "owners.view",
   OWNERS_VERIFY: "owners.verify",
+  OWNERS_DELETE: "owners.delete",
 
   PROPERTIES_VIEW: "properties.view",
   PROPERTIES_CREATE: "properties.create",
@@ -26,6 +28,7 @@ export const PERMISSIONS = {
 
   STAFF_VIEW: "staff.view",
   STAFF_MANAGE: "staff.manage",
+  STAFF_DELETE: "staff.delete",
 
   REPORTS_VIEW: "reports.view",
   REPORTS_EXPORT: "reports.export",
@@ -111,8 +114,12 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.TICKETS_VIEW,
     PERMISSIONS.TICKETS_RESPOND,
     PERMISSIONS.TICKETS_ESCALATE,
+    PERMISSIONS.PAYMENTS_VIEW,
     PERMISSIONS.REFUNDS_REQUEST,
+    PERMISSIONS.REFUNDS_APPROVE,
+    PERMISSIONS.SETTLEMENTS_MANAGE,
     PERMISSIONS.STAFF_VIEW,
+    PERMISSIONS.STAFF_MANAGE,
     PERMISSIONS.REPORTS_VIEW,
     PERMISSIONS.REPORTS_EXPORT,
     PERMISSIONS.AUDIT_LOGS_VIEW,

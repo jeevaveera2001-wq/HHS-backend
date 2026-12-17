@@ -6,6 +6,7 @@ import {
   updateStaffMember,
   updateStaffPermissions,
   toggleStaffStatus,
+  deleteStaffMember,
 } from "../controllers/staffController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -37,11 +38,14 @@ router.get(
    Create staff member
 ===================================== */
 
-// Restricted to Super Admin
+// Super Admin and Operation Manager can create staff
 router.post(
   "/",
   protect,
-  authorizeRoles("super_admin"),
+  authorizeRoles(
+    "operations_manager",
+    "super_admin"
+  ),
   requirePermission(PERMISSIONS.STAFF_MANAGE),
   createStaffMember
 );
@@ -81,6 +85,18 @@ router.patch(
   authorizeRoles("super_admin"),
   requirePermission(PERMISSIONS.STAFF_MANAGE),
   toggleStaffStatus
+);
+
+/* =====================================
+   Delete staff member
+===================================== */
+
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("super_admin"),
+  requirePermission(PERMISSIONS.STAFF_DELETE),
+  deleteStaffMember
 );
 
 export default router;

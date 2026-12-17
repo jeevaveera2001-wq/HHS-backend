@@ -37,21 +37,33 @@ router.get(
 router.get(
   "/",
   protect,
-  authorizeRoles("admin", "super_admin"),
+  authorizeRoles(
+    "admin",
+    "operations_manager",
+    "super_admin"
+  ),
   getOwnerRequests
 );
 
 router.get(
   "/:id",
   protect,
-  authorizeRoles("admin", "super_admin"),
+  authorizeRoles(
+    "admin",
+    "operations_manager",
+    "super_admin"
+  ),
   getOwnerRequestById
 );
 
 router.patch(
   "/:id/review",
   protect,
-  authorizeRoles("admin", "super_admin"),
+  authorizeRoles(
+    "admin",
+    "operations_manager",
+    "super_admin"
+  ),
   reviewOwnerRequest
 );
 

@@ -434,3 +434,65 @@ export const toggleUserStatus = async (
     });
   }
 };
+
+/* =====================================
+   Delete customer or property owner
+===================================== */
+
+export const deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID.",
+      });
+    }
+
+    if (req.user._id.toString() === id) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "You cannot delete your own account.",
+      });
+    }
+
+    const user = await User.findById(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    if (PROTECTED_ROLES.includes(user.role)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Staff accounts must be managed from the staff panel.",
+      });
+    }
+
+    await user.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        user.role === "owner"
+          ? "Property owner deleted successfully."
+          : "User deleted successfully.",
+    });
+  } catch (error) {
+    console.error(
+      "Delete user error:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete user account.",
+    });
+  }
+};

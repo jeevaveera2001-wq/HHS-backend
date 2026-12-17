@@ -24,7 +24,10 @@ const router = express.Router();
 router.get(
   "/dashboard-statistics",
   protect,
-  authorizeRoles("super_admin"),
+  authorizeRoles(
+    "operations_manager",
+    "super_admin"
+  ),
   requirePermission(PERMISSIONS.REPORTS_VIEW),
   getDashboardStatistics
 );

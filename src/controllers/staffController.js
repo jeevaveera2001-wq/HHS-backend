@@ -14,6 +14,13 @@ const STAFF_ROLES = [
   "operations_manager",
 ];
 
+const NORMAL_STAFF_ROLES = [
+  "support",
+  "property_admin",
+  "booking_manager",
+  "finance_manager",
+];
+
 const isValidId = (id) => {
   return mongoose.Types.ObjectId.isValid(id);
 };
@@ -181,6 +188,17 @@ export const createStaffMember = async (
       return res.status(400).json({
         success: false,
         message: "Invalid staff role.",
+      });
+    }
+
+    if (
+      req.user.role === "operations_manager" &&
+      !NORMAL_STAFF_ROLES.includes(role)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Operation Manager can only create normal staff accounts.",
       });
     }
 
@@ -616,6 +634,85 @@ export const toggleStaffStatus = async (
       success: false,
       message:
         "Unable to update staff account status.",
+    });
+  }
+};
+
+/* =====================================
+   Delete staff member
+===================================== */
+
+export const deleteStaffMember = async (
+  req,
+  res
+) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid staff ID.",
+      });
+    }
+
+    if (
+      req.user._id.toString() === id
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "You cannot delete your own account.",
+      });
+    }
+
+    const staffMember =
+      await User.findById(id);
+
+    if (!staffMember) {
+      return res.status(404).json({
+        success: false,
+        message: "Staff member not found.",
+      });
+    }
+
+    if (
+      staffMember.role === "super_admin"
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "The Super Admin account cannot be deleted.",
+      });
+    }
+
+    if (
+      !STAFF_ROLES.includes(staffMember.role)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "The selected user is not a staff member.",
+      });
+    }
+
+    await staffMember.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "Staff account deleted successfully.",
+    });
+  } catch (error) {
+    console.error(
+      "Delete staff error:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "Unable to delete staff account.",
     });
   }
 };

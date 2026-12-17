@@ -143,7 +143,11 @@ const canManageProperty = (property, user) => {
     return false;
   }
 
-  if (user.role === "admin" || user.role === "super_admin") {
+  if (
+    user.role === "admin" ||
+    user.role === "operations_manager" ||
+    user.role === "super_admin"
+  ) {
     return true;
   }
 
@@ -798,7 +802,7 @@ export const updateProperty = async (req, res) => {
       });
     }
 
-    const isAdmin = ["admin", "super_admin"].includes(req.user.role);
+    const isAdmin = ["admin", "operations_manager", "super_admin"].includes(req.user.role);
 
     const editableFields = [
       "title",
@@ -990,7 +994,10 @@ export const deleteProperty = async (req, res) => {
       });
     }
 
-    if (!canManageProperty(property, req.user)) {
+    if (
+      req.user.role === "operations_manager" ||
+      !canManageProperty(property, req.user)
+    ) {
       return res.status(403).json({
         success: false,
         message: "You do not have permission to delete this property.",
@@ -1570,7 +1577,7 @@ export const requestFeaturedListing = async (req, res) => {
     }
 
     const isOwner = String(property.owner) === String(req.user?._id);
-    const isAdmin = ["admin", "super_admin"].includes(req.user?.role);
+    const isAdmin = ["admin", "operations_manager", "super_admin"].includes(req.user?.role);
 
     if (!isOwner && !isAdmin) {
       return res.status(403).json({
