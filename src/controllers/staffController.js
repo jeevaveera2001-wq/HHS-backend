@@ -43,12 +43,16 @@ export const getStaffMembers = async (req, res) => {
       limit = 20,
     } = req.query;
 
+    const isSuperAdmin =
+      req.user?.role === "super_admin";
+
+    const visibleRoles = isSuperAdmin
+      ? [...STAFF_ROLES, "super_admin"]
+      : STAFF_ROLES;
+
     const query = {
       role: {
-        $in: [
-          ...STAFF_ROLES,
-          "super_admin",
-        ],
+        $in: visibleRoles,
       },
     };
 
@@ -73,10 +77,7 @@ export const getStaffMembers = async (req, res) => {
 
     if (
       role &&
-      [
-        ...STAFF_ROLES,
-        "super_admin",
-      ].includes(role)
+      visibleRoles.includes(role)
     ) {
       query.role = role;
     }

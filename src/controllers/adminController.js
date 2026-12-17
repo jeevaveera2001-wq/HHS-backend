@@ -20,6 +20,19 @@ export const getDashboardStatistics = async (
   res
 ) => {
   try {
+    const isSuperAdmin =
+      req.user?.role === "super_admin";
+
+    const visibleUserFilter = isSuperAdmin
+      ? {}
+      : { role: { $ne: "super_admin" } };
+
+    const visibleStaffRoles = isSuperAdmin
+      ? STAFF_ROLES
+      : STAFF_ROLES.filter(
+          (role) => role !== "super_admin"
+        );
+
     const [
       totalUsers,
       activeUsers,
@@ -54,13 +67,17 @@ export const getDashboardStatistics = async (
     ] = await Promise.all([
       /* User statistics */
 
-      User.countDocuments(),
+      User.countDocuments(
+        visibleUserFilter
+      ),
 
       User.countDocuments({
+        ...visibleUserFilter,
         isActive: true,
       }),
 
       User.countDocuments({
+        ...visibleUserFilter,
         isActive: false,
       }),
 
@@ -74,7 +91,7 @@ export const getDashboardStatistics = async (
 
       User.countDocuments({
         role: {
-          $in: STAFF_ROLES,
+          $in: visibleStaffRoles,
         },
       }),
 
@@ -202,7 +219,7 @@ export const getDashboardStatistics = async (
 
       /* Recent users */
 
-      User.find()
+      User.find(visibleUserFilter)
         .select(
           "fullName email phone role isActive createdAt"
         )
