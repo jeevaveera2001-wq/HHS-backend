@@ -27,6 +27,7 @@ import savedPropertyRoutes from "./routes/savedPropertyRoutes.js";
 import supportTicketRoutes from "./routes/supportTicketRoutes.js";
 import contactEnquiryRoutes from "./routes/contactEnquiryRoutes.js";
 import ownerRequestRoutes from "./routes/ownerRequestRoutes.js";
+import blogRoutes from "./routes/blogRoutes.js";
 
 /* =====================================
    Payment webhook
@@ -440,6 +441,12 @@ app.use(
   "/api/owner-requests",
   ownerRequestRoutes
 );
+
+/* =====================================
+   Blog & AI Automation routes
+===================================== */
+
+app.use("/api/blogs", blogRoutes);
 
 /* =====================================
    404 route handler

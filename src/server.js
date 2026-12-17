@@ -13,6 +13,10 @@ import {
   initializeSocket,
   startPropertyChangeStream,
 } from "./config/socket.js";
+import {
+  startBlogAutomationScheduler,
+  stopBlogAutomationScheduler,
+} from "./services/blogAiService.js";
 
 /* =====================================
    Server configuration
@@ -118,6 +122,7 @@ const startServer = async () => {
      * replica set.
      */
     startPropertyChangeStream();
+    startBlogAutomationScheduler();
 
     server.listen(PORT, () => {
       console.log(
@@ -197,6 +202,7 @@ const shutdownServer = async (
   forceShutdownTimer.unref();
 
   try {
+    stopBlogAutomationScheduler();
     await closeSocketServices();
 
     if (server) {
