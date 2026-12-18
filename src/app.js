@@ -28,6 +28,7 @@ import supportTicketRoutes from "./routes/supportTicketRoutes.js";
 import contactEnquiryRoutes from "./routes/contactEnquiryRoutes.js";
 import ownerRequestRoutes from "./routes/ownerRequestRoutes.js";
 import blogRoutes from "./routes/blogRoutes.js";
+import featuredRoutes from "./routes/featuredRoutes.js";
 
 /* =====================================
    Payment webhook
@@ -447,6 +448,12 @@ app.use(
 ===================================== */
 
 app.use("/api/blogs", blogRoutes);
+
+/* =====================================
+   Featured property & pricing routes
+===================================== */
+
+app.use("/api/featured", featuredRoutes);
 
 /* =====================================
    404 route handler

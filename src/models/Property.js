@@ -300,6 +300,29 @@ const propertySchema = new mongoose.Schema(
         maxlength: 500,
         default: "",
       },
+      paymentStatus: {
+        type: String,
+        enum: ["unpaid", "pending", "paid", "failed"],
+        default: "unpaid",
+      },
+      paidAmount: {
+        type: Number,
+        default: 0,
+      },
+      razorpayOrderId: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      razorpayPaymentId: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      paidAt: {
+        type: Date,
+        default: null,
+      },
     },
 
     isActive: {
