@@ -423,7 +423,7 @@ const buildFallbackArticle = async ({
 
   const title = articleContext?.title
     ? `${articleContext.title} — ${hub.area} Guide`
-    : !isAutomatedDaily && cleanTopic
+    : !isAutomatedDaily && cleanTopic && seedOffset % 2 === 0
     ? `${cleanTopic} (${hub.area})`
     : headlineFn(hub, angle);
 
@@ -487,11 +487,16 @@ export const generateAiBlogDraft = async ({
     const avoidTitleSet = new Set(
       avoidTitles.map((t) => String(t).trim().toLowerCase())
     );
-    const freshArticle = articles.find(
-      (a) => !avoidTitleSet.has(a.title.trim().toLowerCase())
+    const freshArticles = articles.filter(
+      (a) =>
+        !avoidTitleSet.has(a.title.trim().toLowerCase()) &&
+        ![...avoidTitleSet].some((existing) =>
+          existing.startsWith(a.title.trim().toLowerCase())
+        )
     );
-    if (freshArticle) {
-      articleContext = freshArticle;
+    if (freshArticles.length > 0) {
+      const idx = Math.abs(seedOffset) % freshArticles.length;
+      articleContext = freshArticles[idx];
     }
   }
 
@@ -527,16 +532,38 @@ export const generateAiBlogDraft = async ({
     );
   }
 
+  const avoidTitleSet = new Set(
+    avoidTitles.map((t) => String(t).trim().toLowerCase())
+  );
+
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const draft = await buildFallbackArticle({
+      topic,
+      audience,
+      category: safeCategory,
+      tone,
+      keywords,
+      seedOffset: seedOffset + attempt * 7,
+      isAutomatedDaily,
+      avoidImages,
+      articleContext: attempt === 0 ? articleContext : null,
+    });
+
+    if (!avoidTitleSet.has(draft.title.trim().toLowerCase())) {
+      return draft;
+    }
+  }
+
   return buildFallbackArticle({
     topic,
     audience,
     category: safeCategory,
     tone,
     keywords,
-    seedOffset,
+    seedOffset: seedOffset + Date.now() % 997,
     isAutomatedDaily,
     avoidImages,
-    articleContext,
+    articleContext: null,
   });
 };
 

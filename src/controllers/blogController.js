@@ -357,6 +357,7 @@ export const generateBlogWithAi = async (req, res) => {
       keywords = [],
       saveImmediately = false,
       status = "published",
+      avoidTitles: clientAvoidTitles = [],
     } = req.body || {};
 
     const existingDocs = await BlogPost.find({})
@@ -364,7 +365,12 @@ export const generateBlogWithAi = async (req, res) => {
       .limit(150)
       .select("title image")
       .lean();
-    const avoidTitles = existingDocs.map((d) => d.title).filter(Boolean);
+    const avoidTitles = [
+      ...new Set([
+        ...existingDocs.map((d) => d.title).filter(Boolean),
+        ...(Array.isArray(clientAvoidTitles) ? clientAvoidTitles : []),
+      ]),
+    ];
     const avoidImages = existingDocs.map((d) => d.image).filter(Boolean);
 
     const draft = await generateAiBlogDraft({
@@ -373,7 +379,7 @@ export const generateBlogWithAi = async (req, res) => {
       category,
       tone,
       keywords: parseKeywords(keywords),
-      seedOffset: Date.now() % 1000,
+      seedOffset: Math.floor(Math.random() * 100000),
       avoidTitles,
       avoidImages,
       useLiveArticle: true,
