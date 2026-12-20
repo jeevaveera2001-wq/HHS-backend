@@ -1,35 +1,47 @@
 import BlogPost, { BLOG_CATEGORIES } from "../models/BlogPost.js";
 import BlogAutomationSettings from "../models/BlogAutomationSettings.js";
 
-const CURATED_IMAGES = [
-  "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=900",
-  "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=900",
-  "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=900",
-  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900",
-  "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=900",
-  "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900",
-  "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=900",
-  "https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=900",
-  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900",
-  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900",
-  "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=900",
-  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900",
-  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900",
-  "https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900",
+const NATURAL_WIKIMEDIA_FALLBACKS = [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Hogenakkal_2.jpg/960px-Hogenakkal_2.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Hogenakkal_3.jpg/960px-Hogenakkal_3.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/Hogenakkal_Falls%2C_area_view.JPG/960px-Hogenakkal_Falls%2C_area_view.JPG",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Hogenakkal_Falls.jpg/960px-Hogenakkal_Falls.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Hogenakkal_Falls_%289032106667%29.jpg/960px-Hogenakkal_Falls_%289032106667%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Hogenakkal_Falls_%289032110331%29.jpg/960px-Hogenakkal_Falls_%289032110331%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Hogenakkal_Falls_%289032111253%29.jpg/960px-Hogenakkal_Falls_%289032111253%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Hogenakkal_Falls_%289034339800%29.jpg/960px-Hogenakkal_Falls_%289034339800%29.jpg",
 ];
 
 const BANGALORE_HUBS = [
   { area: "Electronic City", route: "Hosur – Rayakottai – Palacode", distance: "125 km", time: "3 hrs" },
   { area: "Whitefield", route: "Sarjapur – Attibele – Denkanikottai – Anchetty", distance: "145 km", time: "3.5 hrs" },
-  { area: "Koramangala & HSR Layout", route: "NICE Road – Hosur – Anchetty Forest", distance: "135 km", time: "3.2 hrs" },
-  { area: "Indiranagar", route: "Silk Board – Hosur – Rayakottai", distance: "140 km", time: "3.3 hrs" },
-  { area: "Hebbal & North Bangalore", route: "NICE Ring Road – Hosur – Palacode", distance: "160 km", time: "3.8 hrs" },
-  { area: "Marathahalli & Bellandur", route: "Sarjapur – Kelamangalam – Anchetty", distance: "142 km", time: "3.4 hrs" },
+  { area: "Koramangala", route: "NICE Road – Hosur – Anchetty Forest", distance: "135 km", time: "3.2 hrs" },
+  { area: "HSR Layout", route: "Bommanahalli – Hosur – Rayakottai", distance: "132 km", time: "3.1 hrs" },
+  { area: "Indiranagar", route: "Silk Board – Hosur – Palacode", distance: "140 km", time: "3.3 hrs" },
+  { area: "Hebbal", route: "NICE Ring Road – Hosur – Palacode", distance: "160 km", time: "3.8 hrs" },
+  { area: "Marathahalli", route: "Sarjapur – Kelamangalam – Anchetty", distance: "142 km", time: "3.4 hrs" },
+  { area: "Bellandur", route: "Outer Ring Road – Hosur – Rayakottai", distance: "136 km", time: "3.2 hrs" },
+  { area: "Jayanagar", route: "Bannerghatta – Jigani – Anchetty", distance: "130 km", time: "3.1 hrs" },
+  { area: "JP Nagar", route: "NICE Road – Attibele – Denkanikottai", distance: "134 km", time: "3.2 hrs" },
+  { area: "Yelahanka", route: "Hebbal – NICE Road – Hosur – Palacode", distance: "165 km", time: "4 hrs" },
+  { area: "Manyata Tech Park", route: "ORR – Silk Board – Hosur – Rayakottai", distance: "152 km", time: "3.6 hrs" },
+];
+
+const DAILY_HEADLINE_TEMPLATES = [
+  (hub, angle) => `Beat Work Tension: ${hub.area} to Hogenakkal ${angle.shortLabel}`,
+  (hub, angle) => `${hub.area} Escape: ${angle.shortLabel} at Hogenakkal Falls`,
+  (hub, angle) => `Why ${hub.area} Professionals Love Hogenakkal for ${angle.shortLabel}`,
+  (hub, angle) => `5:30 AM Drive from ${hub.area} to Hogenakkal: ${angle.shortLabel}`,
+  (hub, angle) => `Stress-Free ${angle.shortLabel} in Hogenakkal from ${hub.area}`,
+  (hub, angle) => `Weekend Recharge: ${hub.area} to Kaveri Gorge ${angle.shortLabel}`,
+  (hub, angle) => `Unplug & Unwind: ${angle.shortLabel} Near Hogenakkal (${hub.distance} from ${hub.area})`,
+  (hub, angle) => `Your Complete ${hub.area} to Hogenakkal ${angle.shortLabel} Plan`,
 ];
 
 const TENSION_RELIEF_ANGLES = [
   {
     theme: "Burnout & Sprint Tension Relief",
+    shortLabel: "Burnout & Stress Relief",
     category: "Stress Relief & Wellness",
     hook: "Swap Slack pings and Outer Ring Road traffic for the roaring Kaveri rapids, traditional riverside herbal oil massage, and a peaceful homestay reset.",
     highlights: [
@@ -41,6 +53,7 @@ const TENSION_RELIEF_ANGLES = [
   },
   {
     theme: "Weekend Coracle & Waterfall Tour",
+    shortLabel: "Coracle & Waterfall Tour",
     category: "Weekend Tours",
     hook: "Turn your Saturday or Sunday into an effortless waterfall adventure with verified stays, safe river boating, and fresh Kaveri fish fry.",
     highlights: [
@@ -52,6 +65,7 @@ const TENSION_RELIEF_ANGLES = [
   },
   {
     theme: "1-Day Chill & Enjoyment Getaway",
+    shortLabel: "1-Day Chill Getaway",
     category: "Bangalore 1-Day Trips",
     hook: "Just 3 hours from Bengaluru lies Tamil Nadu's own Niagara—perfect for friends, couples, and families craving nature, laughter, and zero planning stress.",
     highlights: [
@@ -63,6 +77,7 @@ const TENSION_RELIEF_ANGLES = [
   },
   {
     theme: "Riverside Homestay & Nature Therapy",
+    shortLabel: "Riverside Homestay Therapy",
     category: "Stays & Resorts",
     hook: "Wake up to river breezes instead of alarm clocks—discover why Bangaloreans are choosing Hogenakkal homestays for mental recharge.",
     highlights: [
@@ -70,6 +85,30 @@ const TENSION_RELIEF_ANGLES = [
       "Digital-detox evenings with campfires, starlit skies, and soothing waterfall ambience",
       "Early-morning coracle priority before weekend day-trippers arrive",
       "Instant booking confirmation and transparent pricing on HogenakkalHomeStays",
+    ],
+  },
+  {
+    theme: "Herbal Oil Massage & River Fish Feast",
+    shortLabel: "Herbal Massage & Fish Fry",
+    category: "Experiences & Food",
+    hook: "Experience Hogenakkal's iconic riverside herbal oil massage followed by crispy Kaveri fish fry—an instant cure for weekday fatigue.",
+    highlights: [
+      "Authentic riverside herbal oil massage to melt away neck and shoulder stiffness from desk work",
+      "Freshly caught Kaveri river fish cooked with local spices right by the riverbank",
+      "Refreshing waterfall bath and cool breeze under the canyon mist",
+      "Comfortable day-rest room nearby on HogenakkalHomeStays",
+    ],
+  },
+  {
+    theme: "Anchetty Forest Scenic Road Trip",
+    shortLabel: "Anchetty Forest Road Trip",
+    category: "Bangalore 1-Day Trips",
+    hook: "Skip the crowded highway and cruise through the lush Anchetty forest ghat curves straight into Hogenakkal's misty valley.",
+    highlights: [
+      "Cool forest canopy, hairpin bends, and Cauvery wildlife viewpoints along the way",
+      "Morning filter coffee pit-stops before reaching Hogenakkal by 9:00 AM",
+      "Afternoon river coracle tour and riverside cottage relaxation",
+      "Easy evening return to Bengaluru with zero weekend rush",
     ],
   },
 ];
@@ -114,7 +153,6 @@ const getISTDateAndTime = () => {
     hour12: false,
   });
 
-  // Format: "YYYY-MM-DD, HH:MM"
   const [datePart, timePart = "00:00"] = istString.split(",").map((s) => s.trim());
   const [hourStr, minuteStr] = timePart.split(":");
   return {
@@ -130,8 +168,155 @@ const estimateReadTime = (content = "") => {
   return `${mins} min read`;
 };
 
-const pickImageForIndex = (seed = 0) => {
-  return CURATED_IMAGES[Math.abs(seed) % CURATED_IMAGES.length];
+const isNaturalImageUrl = (url = "") => {
+  const lower = String(url).toLowerCase();
+  if (!lower.startsWith("http")) return false;
+  if (
+    lower.includes("googleusercontent.com") ||
+    lower.includes("gstatic.com") ||
+    lower.includes("favicon") ||
+    lower.includes("logo") ||
+    lower.includes("sprite") ||
+    lower.includes("placeholder")
+  ) {
+    return false;
+  }
+  return true;
+};
+
+export const fetchLiveNaturalImages = async (avoidImages = []) => {
+  const avoidSet = new Set(avoidImages.filter(Boolean));
+  const queries = [
+    "Hogenakkal",
+    "Kaveri river",
+    "Waterfall India",
+    "Mettur Dam",
+    "Tamil Nadu nature",
+  ];
+  const collected = [];
+
+  for (const q of queries) {
+    try {
+      const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+        q
+      )}&gsrnamespace=6&gsrlimit=20&prop=imageinfo&iiprop=url|mime&iiurlwidth=900&format=json`;
+      const res = await fetch(endpoint, {
+        headers: { "User-Agent": "HogenakkalHomeStaysBlogBot/1.0" },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      for (const page of pages) {
+        const info = page?.imageinfo?.[0];
+        const imgUrl = info?.thumburl || info?.url;
+        if (
+          imgUrl &&
+          /^image\/(jpeg|png|webp)$/i.test(info?.mime || "") &&
+          !avoidSet.has(imgUrl)
+        ) {
+          collected.push(imgUrl);
+        }
+      }
+      if (collected.length >= 15) break;
+    } catch {
+      // Continue to next query
+    }
+  }
+
+  const unique = [...new Set(collected)];
+  if (unique.length > 0) return unique;
+
+  const unusedFallback = NATURAL_WIKIMEDIA_FALLBACKS.filter(
+    (img) => !avoidSet.has(img)
+  );
+  return unusedFallback.length > 0 ? unusedFallback : NATURAL_WIKIMEDIA_FALLBACKS;
+};
+
+const extractOgImageFromArticle = async (articleUrl) => {
+  try {
+    const res = await fetch(articleUrl, {
+      redirect: "follow",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (compatible; HogenakkalHomeStaysBot/1.0; +https://hogenakkalhomestays.com)",
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const match =
+      html.match(
+        /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i
+      ) ||
+      html.match(
+        /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i
+      ) ||
+      html.match(
+        /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i
+      );
+    const candidate = match?.[1]?.trim();
+    if (candidate && isNaturalImageUrl(candidate)) {
+      return candidate;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};
+
+export const fetchLiveBangaloreHogenakkalArticles = async () => {
+  const articles = [];
+  const rssUrls = [
+    "https://news.google.com/rss/search?q=Bangalore+Hogenakkal+trip+OR+falls+OR+tourism&hl=en-IN&gl=IN&ceid=IN:en",
+    "https://news.google.com/rss/search?q=Hogenakkal+waterfalls+coracle+tourism&hl=en-IN&gl=IN&ceid=IN:en",
+  ];
+
+  for (const rssUrl of rssUrls) {
+    try {
+      const res = await fetch(rssUrl, {
+        headers: { "User-Agent": "HogenakkalHomeStaysBlogBot/1.0" },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (!res.ok) continue;
+      const xml = await res.text();
+      const itemMatches = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+
+      for (const m of itemMatches.slice(0, 8)) {
+        const block = m[1];
+        const rawTitle = block.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "";
+        const link = block.match(/<link>([\s\S]*?)<\/link>/)?.[1]?.trim() || "";
+        const source =
+          block.match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1]?.trim() || "";
+        const cleanTitle = rawTitle
+          .replace(/<!\[CDATA\[|\]\]>/g, "")
+          .replace(/\s+-\s+[^-]+$/, "")
+          .trim();
+
+        if (cleanTitle && link) {
+          articles.push({ title: cleanTitle, link, source });
+        }
+      }
+    } catch {
+      // Ignore network hiccup
+    }
+  }
+
+  return articles;
+};
+
+const pickUniqueNaturalImage = async (seed = 0, avoidImages = [], articleUrl = "") => {
+  const avoidSet = new Set(avoidImages.filter(Boolean));
+
+  if (articleUrl) {
+    const ogImg = await extractOgImageFromArticle(articleUrl);
+    if (ogImg && !avoidSet.has(ogImg)) {
+      return ogImg;
+    }
+  }
+
+  const naturalPool = await fetchLiveNaturalImages(avoidImages);
+  return naturalPool[Math.abs(seed) % naturalPool.length];
 };
 
 const tryGenerateWithGemini = async ({
@@ -140,6 +325,8 @@ const tryGenerateWithGemini = async ({
   category,
   tone,
   keywords,
+  avoidTitles = [],
+  articleContext = null,
 }) => {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
@@ -148,9 +335,16 @@ const tryGenerateWithGemini = async ({
     "You are an expert travel & wellness blog writer for HogenakkalHomeStays (hogenakkalhomestays.com).",
     `Write a high-converting, warm, practical blog post for: ${audience}.`,
     `Topic/Theme: ${topic}`,
+    articleContext?.title
+      ? `Inspired by real travel/news article: "${articleContext.title}" (${articleContext.source || "India Travel News"}). Rewrite 100% originally for Bangalore travelers heading to Hogenakkal.`
+      : "",
     `Category: ${category}`,
     `Tone: ${tone}`,
     keywords?.length ? `Target keywords: ${keywords.join(", ")}` : "",
+    avoidTitles.length
+      ? `Do NOT reuse or closely imitate any of these existing titles:\n- ${avoidTitles.slice(0, 15).join("\n- ")}`
+      : "",
+    "Create a fresh, unique, engaging title every time.",
     "Focus on Hogenakkal Falls, Kaveri river coracle rides, herbal oil massage for tension/stress relief, fresh fish fry, road trip routes from Bangalore, and booking verified homestays on HogenakkalHomeStays.",
     'Return ONLY valid JSON with keys: "title", "excerpt", "content", "keywords" (array of 4-6 strings), "readTime" (e.g. "4 min read").',
     "Make content 3-5 well-structured paragraphs with actionable tips and route details.",
@@ -166,7 +360,7 @@ const tryGenerateWithGemini = async ({
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.8,
+          temperature: 0.85,
           responseMimeType: "application/json",
         },
       }),
@@ -195,21 +389,31 @@ const tryGenerateWithGemini = async ({
   };
 };
 
-const buildFallbackArticle = ({
+const buildFallbackArticle = async ({
   topic,
   audience,
   category,
   tone,
   keywords = [],
   seedOffset = 0,
+  isAutomatedDaily = false,
+  avoidImages = [],
+  articleContext = null,
 }) => {
   const now = new Date();
-  const daySeed = now.getDate() + now.getMonth() * 31 + seedOffset;
+  const dayOfYear = Math.floor(
+    (now - new Date(now.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24)
+  );
+  const daySeed = dayOfYear + now.getFullYear() * 7 + seedOffset;
   const hub = BANGALORE_HUBS[daySeed % BANGALORE_HUBS.length];
   const angle =
     TENSION_RELIEF_ANGLES[
-      (daySeed + Math.floor(seedOffset / BANGALORE_HUBS.length)) %
+      (daySeed + Math.floor(daySeed / BANGALORE_HUBS.length)) %
         TENSION_RELIEF_ANGLES.length
+    ];
+  const headlineFn =
+    DAILY_HEADLINE_TEMPLATES[
+      (daySeed + seedOffset * 3) % DAILY_HEADLINE_TEMPLATES.length
     ];
 
   const cleanTopic = topic?.trim();
@@ -217,22 +421,20 @@ const buildFallbackArticle = ({
     ? category
     : angle.category;
 
-  const dateLabel = now.toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const title = cleanTopic
-    ? `${cleanTopic} (${hub.area} · ${dateLabel})`
-    : `${hub.area} to Hogenakkal: ${angle.theme} (${dateLabel})`;
+  const title = articleContext?.title
+    ? `${articleContext.title} — ${hub.area} Guide`
+    : !isAutomatedDaily && cleanTopic
+    ? `${cleanTopic} (${hub.area})`
+    : headlineFn(hub, angle);
 
   const excerpt = `${angle.hook} Just ${hub.distance} (${hub.time}) from ${hub.area} via ${hub.route}.`;
 
   const content = [
     `${angle.hook}`,
-    `For ${audience || "Bangalore working professionals, families, and weekend travelers"}, escaping city stress doesn't require a long flight or days of leave. Starting from ${hub.area} via ${hub.route} (${hub.distance}, roughly ${hub.time}), you can reach the misty Kaveri gorge at Hogenakkal Falls by mid-morning and immediately trade traffic tension for roaring waterfalls and fresh river air.`,
+    articleContext?.title
+      ? `Inspired by recent travel updates (${articleContext.title}), ${audience || "Bangalore travelers"} are increasingly choosing Hogenakkal for quick mental recharge and nature therapy.`
+      : `For ${audience || "Bangalore working professionals, families, and weekend travelers"}, escaping city stress doesn't require a long flight or days of leave.`,
+    `Starting from ${hub.area} via ${hub.route} (${hub.distance}, roughly ${hub.time}), you can reach the misty Kaveri gorge at Hogenakkal Falls by mid-morning and immediately trade traffic tension for roaring waterfalls and fresh river air.`,
     `What makes this ${tone || "refreshing and practical"} Hogenakkal tour unforgettable:\n• ${angle.highlights.join("\n• ")}`,
     `Whether you're planning a quick 1-day stress-relief drive or an overnight riverside staycation for pure enjoyment, booking a verified cottage or family homestay through HogenakkalHomeStays ensures clean rooms, safe parking, and zero last-minute surprises.`,
   ].join("\n\n");
@@ -245,6 +447,12 @@ const buildFallbackArticle = ({
     hub.area,
   ];
 
+  const image = await pickUniqueNaturalImage(
+    daySeed,
+    avoidImages,
+    articleContext?.link || ""
+  );
+
   return {
     title,
     excerpt: excerpt.slice(0, 380),
@@ -252,8 +460,8 @@ const buildFallbackArticle = ({
     tag: resolvedCategory,
     keywords: keywords.length ? keywords : defaultKeywords,
     readTime: estimateReadTime(content),
-    image: pickImageForIndex(daySeed),
-    provider: "builtin_ai_writer",
+    image,
+    provider: articleContext ? "live_article_natural" : "wikimedia_natural_writer",
   };
 };
 
@@ -264,10 +472,28 @@ export const generateAiBlogDraft = async ({
   tone = "Warm, relaxing & practical",
   keywords = [],
   seedOffset = 0,
+  isAutomatedDaily = false,
+  avoidTitles = [],
+  avoidImages = [],
+  useLiveArticle = true,
 } = {}) => {
   const safeCategory = BLOG_CATEGORIES.includes(category)
     ? category
     : "Bangalore 1-Day Trips";
+
+  let articleContext = null;
+  if (useLiveArticle) {
+    const articles = await fetchLiveBangaloreHogenakkalArticles();
+    const avoidTitleSet = new Set(
+      avoidTitles.map((t) => String(t).trim().toLowerCase())
+    );
+    const freshArticle = articles.find(
+      (a) => !avoidTitleSet.has(a.title.trim().toLowerCase())
+    );
+    if (freshArticle) {
+      articleContext = freshArticle;
+    }
+  }
 
   try {
     const geminiResult = await tryGenerateWithGemini({
@@ -278,18 +504,25 @@ export const generateAiBlogDraft = async ({
       category: safeCategory,
       tone,
       keywords,
+      avoidTitles,
+      articleContext,
     });
 
     if (geminiResult) {
+      const image = await pickUniqueNaturalImage(
+        Date.now() + seedOffset,
+        avoidImages,
+        articleContext?.link || ""
+      );
       return {
         ...geminiResult,
         tag: safeCategory,
-        image: pickImageForIndex(Date.now() + seedOffset),
+        image,
       };
     }
   } catch (error) {
     console.warn(
-      "[BlogAI] External AI provider unavailable, using built-in Hogenakkal AI writer:",
+      "[BlogAI] External AI provider unavailable, using natural Hogenakkal writer:",
       error.message
     );
   }
@@ -301,6 +534,9 @@ export const generateAiBlogDraft = async ({
     tone,
     keywords,
     seedOffset,
+    isAutomatedDaily,
+    avoidImages,
+    articleContext,
   });
 };
 
@@ -330,6 +566,17 @@ export const runDailyBlogAutomation = async ({
   const createdPosts = [];
 
   try {
+    const existingDocs = await BlogPost.find({})
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .select("title image")
+      .lean();
+    const existingTitles = existingDocs.map((d) => d.title);
+    const existingImages = existingDocs.map((d) => d.image).filter(Boolean);
+    const existingTitleSet = new Set(
+      existingTitles.map((t) => String(t).trim().toLowerCase())
+    );
+
     for (let i = 0; i < count; i += 1) {
       const themeIndex = (settings.totalAutoGenerated + i) % themes.length;
       const chosenTheme = themes[themeIndex];
@@ -340,11 +587,14 @@ export const runDailyBlogAutomation = async ({
         category: settings.defaultCategory || "Bangalore 1-Day Trips",
         tone: "Refreshing, stress-relieving & travel-ready",
         seedOffset: i + settings.totalAutoGenerated,
+        isAutomatedDaily: true,
+        avoidTitles: existingTitles,
+        avoidImages: existingImages,
+        useLiveArticle: true,
       });
 
-      // Guarantee unique title across all existing blog cards
       let uniqueCheckOffset = 1;
-      while (await BlogPost.exists({ title: draft.title })) {
+      while (existingTitleSet.has(draft.title.trim().toLowerCase())) {
         draft = await generateAiBlogDraft({
           topic: chosenTheme,
           audience:
@@ -352,10 +602,18 @@ export const runDailyBlogAutomation = async ({
           category: settings.defaultCategory || "Bangalore 1-Day Trips",
           tone: "Refreshing, stress-relieving & travel-ready",
           seedOffset: i + settings.totalAutoGenerated + uniqueCheckOffset,
+          isAutomatedDaily: true,
+          avoidTitles: existingTitles,
+          avoidImages: existingImages,
+          useLiveArticle: false,
         });
         uniqueCheckOffset += 1;
-        if (uniqueCheckOffset > 12) break;
+        if (uniqueCheckOffset > 30) break;
       }
+
+      existingTitles.unshift(draft.title);
+      existingImages.unshift(draft.image);
+      existingTitleSet.add(draft.title.trim().toLowerCase());
 
       const slug = await generateUniqueSlug(draft.title);
       const post = await BlogPost.create({
@@ -382,7 +640,7 @@ export const runDailyBlogAutomation = async ({
     settings.lastRunAt = new Date();
     settings.lastRunDateIST = dateIST;
     settings.lastRunStatus = "success";
-    settings.lastRunMessage = `${manualRun ? "Manual AI fetch" : "Daily AI schedule"} generated ${createdPosts.length} blog post(s).`;
+    settings.lastRunMessage = `${manualRun ? "Manual AI fetch" : "Daily AI schedule"} generated ${createdPosts.length} blog post(s) with natural images.`;
     settings.lastGeneratedBlogId =
       createdPosts[createdPosts.length - 1]?._id || settings.lastGeneratedBlogId;
     settings.totalAutoGenerated += createdPosts.length;
@@ -429,12 +687,10 @@ export const checkAndRunScheduledBlogAutomation = async () => {
 
 export const startBlogAutomationScheduler = () => {
   if (automationTimer) return;
-  // Check every 60 seconds
   automationTimer = setInterval(() => {
     checkAndRunScheduledBlogAutomation();
   }, 60 * 1000);
 
-  // Also run an initial check 10s after boot
   setTimeout(() => {
     checkAndRunScheduledBlogAutomation();
   }, 10 * 1000);

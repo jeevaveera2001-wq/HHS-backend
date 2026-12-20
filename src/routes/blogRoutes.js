@@ -2,6 +2,7 @@ import express from "express";
 import protect from "../middleware/authMiddleware.js";
 import { authorizeRoles } from "../middleware/roleMiddleware.js";
 import {
+  cleanupOldAiImageBlogs,
   createManualBlog,
   deleteManagedBlog,
   generateBlogWithAi,
@@ -85,6 +86,13 @@ router.post(
   protect,
   authorizeRoles(...BLOG_STAFF_ROLES),
   triggerAutomationNow
+);
+
+router.delete(
+  "/manage/cleanup-ai",
+  protect,
+  authorizeRoles(...BLOG_STAFF_ROLES),
+  cleanupOldAiImageBlogs
 );
 
 /* =====================================

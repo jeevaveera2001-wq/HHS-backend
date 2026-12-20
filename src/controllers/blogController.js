@@ -359,12 +359,24 @@ export const generateBlogWithAi = async (req, res) => {
       status = "published",
     } = req.body || {};
 
+    const existingDocs = await BlogPost.find({})
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .select("title image")
+      .lean();
+    const avoidTitles = existingDocs.map((d) => d.title).filter(Boolean);
+    const avoidImages = existingDocs.map((d) => d.image).filter(Boolean);
+
     const draft = await generateAiBlogDraft({
       topic,
       audience,
       category,
       tone,
       keywords: parseKeywords(keywords),
+      seedOffset: Date.now() % 1000,
+      avoidTitles,
+      avoidImages,
+      useLiveArticle: true,
     });
 
     if (!saveImmediately) {
@@ -511,6 +523,28 @@ export const updateAutomationConfig = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || "Failed to update automation settings.",
+    });
+  }
+};
+
+export const cleanupOldAiImageBlogs = async (req, res) => {
+  try {
+    const result = await BlogPost.deleteMany({
+      $or: [
+        { sourceType: { $in: ["ai_writer", "ai_auto_daily"] } },
+        { image: { $regex: /unsplash\.com/i } },
+      ],
+    });
+
+    return res.json({
+      success: true,
+      message: `Removed ${result.deletedCount} old AI/stock-image blog post(s).`,
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to clean up old AI blogs.",
     });
   }
 };
