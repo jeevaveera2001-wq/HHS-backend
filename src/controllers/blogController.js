@@ -29,7 +29,7 @@ const computeReadTime = (content = "") => {
 
 export const getPublicBlogs = async (req, res) => {
   try {
-    const { category, search, page = 1, limit = 50 } = req.query;
+    const { category, search, page = 1, limit = 200 } = req.query;
 
     const filter = { status: "published" };
 
@@ -43,7 +43,7 @@ export const getPublicBlogs = async (req, res) => {
     }
 
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 50));
+    const limitNum = Math.min(250, Math.max(1, Number.parseInt(limit, 10) || 200));
 
     const [blogs, total] = await Promise.all([
       BlogPost.find(filter)
@@ -96,7 +96,7 @@ export const getPublicBlogBySlug = async (req, res) => {
 
 export const getManagedBlogs = async (req, res) => {
   try {
-    const { status, sourceType, category, search, page = 1, limit = 25 } =
+    const { status, sourceType, category, search, page = 1, limit = 200 } =
       req.query;
 
     const filter = {};
@@ -124,7 +124,7 @@ export const getManagedBlogs = async (req, res) => {
     }
 
     const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 25));
+    const limitNum = Math.min(250, Math.max(1, Number.parseInt(limit, 10) || 200));
 
     const [
       blogs,
