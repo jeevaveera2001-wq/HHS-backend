@@ -470,15 +470,26 @@ export const createBooking = async (
       });
     }
 
-    if (
-      guestCount >
-      property.maxGuests * rooms
-    ) {
+    const hasExtraBed = Array.isArray(property.amenities)
+      ? property.amenities.some((item) =>
+          /extra\s*(bed|mattress)/i.test(String(item || ""))
+        )
+      : false;
+    const roomTypeMax = Array.isArray(property.roomTypes) && property.roomTypes.length > 0
+      ? Math.max(...property.roomTypes.map((rt) => Number(rt.maxGuests) || 4))
+      : 4;
+    const perRoomGuestLimit = Math.min(
+      Number(property.maxGuests) || 4,
+      hasExtraBed ? Math.max(5, roomTypeMax) : Math.max(4, roomTypeMax)
+    );
+
+    if (guestCount > perRoomGuestLimit * rooms) {
+      const minRoomsNeeded = Math.ceil(guestCount / perRoomGuestLimit);
       return res.status(400).json({
         success: false,
-
-        message:
-          "Guest count exceeds property capacity.",
+        message: hasExtraBed
+          ? `Maximum ${perRoomGuestLimit} guests per room (including extra bed). Please select at least ${minRoomsNeeded} rooms for ${guestCount} guests.`
+          : `Maximum ${perRoomGuestLimit} guests allowed per room (extra bed not available). Please select at least ${minRoomsNeeded} rooms for ${guestCount} guests.`,
       });
     }
 
