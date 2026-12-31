@@ -218,6 +218,35 @@ const propertySchema = new mongoose.Schema(
       },
     ],
 
+    roomTypes: {
+      type: [
+        {
+          name: {
+            type: String,
+            trim: true,
+            required: true,
+            maxlength: 80,
+          },
+          roomCount: {
+            type: Number,
+            min: 1,
+            default: 1,
+          },
+          maxGuests: {
+            type: Number,
+            min: 1,
+            default: 2,
+          },
+          pricePerNight: {
+            type: Number,
+            min: 0,
+            default: null,
+          },
+        },
+      ],
+      default: [],
+    },
+
     images: {
       type: [propertyImageSchema],
       default: [],

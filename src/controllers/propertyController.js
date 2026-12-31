@@ -45,6 +45,39 @@ const normalizeStringArray = (value) => {
   return [];
 };
 
+const normalizeRoomTypes = (value) => {
+  if (!value) return [];
+
+  let items = value;
+  if (typeof value === "string") {
+    try {
+      items = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(items)) return [];
+
+  return items
+    .map((item) => {
+      const name = String(item?.name || "").trim();
+      if (!name) return null;
+      const roomCount = Math.max(1, Number.parseInt(item?.roomCount, 10) || 1);
+      const maxGuests = Math.max(1, Number.parseInt(item?.maxGuests, 10) || 2);
+      const rawPrice = item?.pricePerNight;
+      const pricePerNight =
+        rawPrice !== undefined &&
+        rawPrice !== null &&
+        rawPrice !== "" &&
+        Number(rawPrice) >= 0
+          ? Number(rawPrice)
+          : null;
+      return { name, roomCount, maxGuests, pricePerNight };
+    })
+    .filter(Boolean);
+};
+
 const normalizeBoolean = (value, defaultValue = false) => {
   if (typeof value === "boolean") {
     return value;
@@ -285,6 +318,7 @@ export const createProperty = async (req, res) => {
       totalRooms: numericTotalRooms,
       availableRooms: numericAvailableRooms,
       amenities: normalizeStringArray(amenities),
+      roomTypes: normalizeRoomTypes(req.body.roomTypes),
       images: uploadedImages,
       rules: normalizeStringArray(rules),
       checkInTime: checkInTime || "12:00 PM",
@@ -930,6 +964,10 @@ export const updateProperty = async (req, res) => {
       });
     }
 
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
+
     await property.save();
 
     const updatedProperty = await Property.findById(property._id)
@@ -1060,6 +1098,10 @@ export const togglePropertyActiveStatus = async (req, res) => {
         : !property.isActive;
 
     property.isActive = requestedStatus;
+
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
 
     await property.save();
 
@@ -1365,6 +1407,10 @@ export const approveProperty = async (req, res) => {
       reviewedAt: new Date(),
     });
 
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
+
     await property.save();
 
     const approvedProperty = await Property.findById(property._id)
@@ -1439,6 +1485,10 @@ export const rejectProperty = async (req, res) => {
       reviewedBy: reviewerId,
       reviewedAt: new Date(),
     });
+
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
 
     await property.save();
 
@@ -1530,6 +1580,10 @@ export const updateFeaturedStatus = async (req, res) => {
       };
     }
 
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
+
     await property.save();
 
     return res.status(200).json({
@@ -1616,6 +1670,10 @@ export const requestFeaturedListing = async (req, res) => {
       expiresAt: null,
       note: String(req.body?.note || "").trim().slice(0, 500),
     };
+
+    if (req.body.roomTypes !== undefined) {
+      property.roomTypes = normalizeRoomTypes(req.body.roomTypes);
+    }
 
     await property.save();
 
