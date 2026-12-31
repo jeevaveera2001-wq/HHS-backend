@@ -466,7 +466,7 @@ export const getPublicProperties = async (req, res) => {
 
     const [properties, totalProperties] = await Promise.all([
       Property.find(filter)
-        .populate("owner", "fullName")
+        .select("-owner")
         .sort(selectedSort)
         .skip(skip)
         .limit(pageSize),
@@ -517,7 +517,7 @@ export const getFeaturedProperties = async (req, res) => {
         $gt: 0,
       },
     })
-      .populate("owner", "fullName")
+      .select("-owner")
       .sort({
         rating: -1,
         createdAt: -1,
@@ -561,7 +561,7 @@ export const getPublicPropertyById = async (req, res) => {
       _id: id,
       approvalStatus: "approved",
       isActive: true,
-    }).populate("owner", "fullName");
+    }).select("-owner");
 
     if (!property) {
       return res.status(404).json({
