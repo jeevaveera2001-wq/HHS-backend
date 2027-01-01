@@ -380,20 +380,42 @@ export const createProperty = async (req, res) => {
    Public
 ===================================================== */
 
+const HOGENAKKAL_CENTER = { lat: 12.118, lng: 77.775 };
+
+const getDistanceFromHogenakkalKm = (property) => {
+  const lat = Number(property?.location?.coordinates?.lat);
+  const lng = Number(property?.location?.coordinates?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+  const dLat = toRad(lat - HOGENAKKAL_CENTER.lat);
+  const dLng = toRad(lng - HOGENAKKAL_CENTER.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(HOGENAKKAL_CENTER.lat)) *
+      Math.cos(toRad(lat)) *
+      Math.sin(dLng / 2) ** 2;
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
 export const getPublicProperties = async (req, res) => {
   try {
     const {
       search = "",
       propertyType = "",
+      priceRange = "",
       minPrice,
       maxPrice,
       guests,
       bedrooms,
       city = "",
       featured,
-      sort = "newest",
+      sort = "nearby",
       page = 1,
-      limit = 12,
+      limit = 10,
     } = req.query;
 
     const filter = {
@@ -472,40 +494,80 @@ export const getPublicProperties = async (req, res) => {
       filter.isFeatured = true;
     }
 
-    const sortOptions = {
-      newest: {
-        isFeatured: -1,
-        createdAt: -1,
-      },
-      oldest: {
-        createdAt: 1,
-      },
-      priceLow: {
-        pricePerNight: 1,
-      },
-      priceHigh: {
-        pricePerNight: -1,
-      },
-      rating: {
-        rating: -1,
-        totalReviews: -1,
-      },
-    };
-
-    const selectedSort = sortOptions[sort] || sortOptions.newest;
-
     const currentPage = Math.max(Number(page) || 1, 1);
-    const pageSize = Math.min(Math.max(Number(limit) || 12, 1), 50);
+    const pageSize = Math.min(Math.max(Number(limit) || 10, 1), 50);
     const skip = (currentPage - 1) * pageSize;
 
-    const [properties, totalProperties] = await Promise.all([
-      Property.find(filter)
+    const effectiveSort =
+      priceRange === "priceLowToHigh"
+        ? "priceLow"
+        : priceRange === "priceHighToLow"
+          ? "priceHigh"
+          : sort;
+
+    let properties = [];
+    let totalProperties = 0;
+
+    if (effectiveSort === "nearby" || effectiveSort === "nearest") {
+      const matchedProperties = await Property.find(filter)
         .select("-owner")
-        .sort(selectedSort)
-        .skip(skip)
-        .limit(pageSize),
-      Property.countDocuments(filter),
-    ]);
+        .lean();
+
+      matchedProperties.sort((a, b) => {
+        const distDiff =
+          getDistanceFromHogenakkalKm(a) - getDistanceFromHogenakkalKm(b);
+        if (Math.abs(distDiff) > 1e-6) {
+          return distDiff;
+        }
+        const featuredDiff = Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured));
+        if (featuredDiff !== 0) {
+          return featuredDiff;
+        }
+        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+      });
+
+      totalProperties = matchedProperties.length;
+      properties = matchedProperties.slice(skip, skip + pageSize);
+    } else {
+      const sortOptions = {
+        newest: {
+          isFeatured: -1,
+          createdAt: -1,
+        },
+        oldest: {
+          createdAt: 1,
+        },
+        priceLow: {
+          pricePerNight: 1,
+        },
+        priceHigh: {
+          pricePerNight: -1,
+        },
+        rating: {
+          rating: -1,
+          totalReviews: -1,
+        },
+        topRated: {
+          rating: -1,
+          totalReviews: -1,
+        },
+        luxeriest: {
+          pricePerNight: -1,
+          rating: -1,
+        },
+      };
+
+      const selectedSort = sortOptions[effectiveSort] || sortOptions.newest;
+
+      [properties, totalProperties] = await Promise.all([
+        Property.find(filter)
+          .select("-owner")
+          .sort(selectedSort)
+          .skip(skip)
+          .limit(pageSize),
+        Property.countDocuments(filter),
+      ]);
+    }
 
     const totalPages = Math.ceil(totalProperties / pageSize);
 
